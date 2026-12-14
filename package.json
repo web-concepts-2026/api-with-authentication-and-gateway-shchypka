@@ -5,7 +5,7 @@
   "description": "api-with-authentication-and-gateway",
   "main": "server.js",
   "scripts": {
-    "start": "node --evn-file=.evn server.js",
+    "start": "node --env-file=.env server.js",
     "test": "node --test"
   },
   "repository": {
