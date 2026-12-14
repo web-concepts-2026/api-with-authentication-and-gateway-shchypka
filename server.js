@@ -8,7 +8,6 @@ fastify.register(require('@fastify/static'), {
   root: path.join(__dirname, 'public'),
 });
 
-// Публічний маршрут: логін
 fastify.post('/auth', async (request, reply) => {
   const { login, password } = request.body || {};
 
@@ -21,10 +20,8 @@ fastify.post('/auth', async (request, reply) => {
   return { token };
 });
 
-// Усе, що починається з /api, захищене токеном
 fastify.register(
   async (api) => {
-    // Хук: виконується перед КОЖНИМ маршрутом /api/*
     api.addHook('onRequest', async (request, reply) => {
       const header = request.headers.authorization;
 
@@ -40,7 +37,6 @@ fastify.register(
       }
     });
 
-    // Шлюз: GET /api/products?page=1&limit=3
     api.get('/products', async (request, reply) => {
       const query = new URLSearchParams(request.query).toString();
 
@@ -51,6 +47,7 @@ fastify.register(
         }
         return await response.json();
       } catch (err) {
+        console.log('GATEWAY ERROR:', err);
         return reply.code(502).send({ error: 'External API unavailable' });
       }
     });

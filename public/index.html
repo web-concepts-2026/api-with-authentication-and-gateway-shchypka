@@ -19,16 +19,33 @@
       <button type="button" class="wishlist-btn" id="wishlist-btn">
         ♡ Wishlist <span class="badge" id="wishlist-count">0</span>
       </button>
+      <div class="user-bar" id="user-bar" hidden>
+        <span id="user-name"></span>
+        <button type="button" class="btn" id="logout-btn">Log out</button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="login-view" hidden>
+    <form class="login-form" id="login-form">
+      <h1>Log in</h1>
+      <label>Login
+        <input type="text" id="login-input" required autocomplete="username">
+      </label>
+      <label>Password
+        <input type="password" id="password-input" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn btn-primary">Log in</button>
+      <p class="status error" id="login-error" hidden></p>
+    </form>
+  </main>
+
+  <main class="container" id="app-view" hidden>
     <div class="catalog-header">
       <h1>Catalog</h1>
       <p id="status" class="status">Showing 3 of 61 products</p>
     </div>
 
-    <!-- Example markup for one product. Replace these static rows with ones rendered from the API. -->
     <ul id="products" class="product-list">
       <li class="product featured">
         <div class="product-thumb"></div>

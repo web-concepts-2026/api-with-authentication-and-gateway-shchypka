@@ -113,7 +113,6 @@ main { flex: 1; padding: 32px 20px 48px; }
 .status { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .status.error { color: var(--danger); }
 
-/* Product list */
 .product-list {
   list-style: none;
   margin: 0;
@@ -247,11 +246,9 @@ main { flex: 1; padding: 32px 20px 48px; }
 }
 .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
 
-/* States */
 .product.featured { border-left-color: var(--accent); }
 .product.low-stock { border-left-color: var(--warning); }
 
-/* Pagination */
 .pagination {
   display: flex;
   align-items: center;
@@ -261,7 +258,6 @@ main { flex: 1; padding: 32px 20px 48px; }
 }
 .page-info { color: var(--muted); font-size: 0.9rem; }
 
-/* Footer */
 .site-footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -284,4 +280,28 @@ main { flex: 1; padding: 32px 20px 48px; }
   }
   .price { align-items: flex-start; }
   .stock { margin: 0; }
+}
+
+[hidden] { display: none !important; }
+
+.user-bar { display: flex; align-items: center; gap: 12px; }
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 340px;
+  margin: 40px auto;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.login-form h1 { margin: 0; font-size: 1.4rem; }
+.login-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.login-form input {
+  padding: 8px 10px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }

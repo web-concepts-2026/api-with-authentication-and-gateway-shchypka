@@ -1,8 +1,17 @@
-// Base URL: https://http-api-1.zavhorodnii.org
-// Docs:     https://http-api-1.zavhorodnii.org/doc
-const API_URL='https://http-api-1.zavhorodnii.org/api/products';
+const API_URL = '/api/products';
+const TOKEN_KEY = 'token';
 let currentPage = 1;
 const limit = 3;
+
+const loginView = document.querySelector('#login-view');
+const appView = document.querySelector('#app-view');
+const userBar = document.querySelector('#user-bar');
+const userName = document.querySelector('#user-name');
+const logoutBtn = document.querySelector('#logout-btn');
+const loginForm = document.querySelector('#login-form');
+const loginInput = document.querySelector('#login-input');
+const passwordInput = document.querySelector('#password-input');
+const loginError = document.querySelector('#login-error');
 
 const productsList = document.querySelector('#products');
 const statusText = document.querySelector('#status');
@@ -12,17 +21,54 @@ const nextBtn = buttons[1];
 const pageInfo = document.querySelector('.page-info');
 
 
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function decodePayload(token) {
+  const middle = token.split('.')[1];
+  const base64 = middle.replace(/-/g, '+').replace(/_/g, '/');
+  return JSON.parse(atob(base64));
+}
+
+function showLogin() {
+  loginView.hidden = false;
+  appView.hidden = true;
+  userBar.hidden = true;
+}
+
+function showApp(token) {
+  userName.textContent = decodePayload(token).login;
+  loginView.hidden = true;
+  appView.hidden = false;
+  userBar.hidden = false;
+  currentPage = 1;
+  loadProducts(currentPage);
+}
+
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  showLogin();
+}
+
+
 function loadProducts(page) {
-  fetch(`${API_URL}?page=${page}&limit=${limit}`)  
+  fetch(`${API_URL}?page=${page}&limit=${limit}`, {
+    headers: { Authorization: `Bearer ${getToken()}` }
+  })
   .then(response => {
+    if (response.status === 401) {
+      logout();
+      throw new Error('Unauthorized');
+    }
     if (!response.ok) {
       throw new Error('HTTP ' + response.status);
     }
     return response.json();
-  })  
+  })
 
 
-    .then(result => {
+  .then(result => {
     const products = result.data;
     const pagination = result.pagination;
 
@@ -57,12 +103,47 @@ function loadProducts(page) {
     nextBtn.disabled = !pagination.hasNext;
     pageInfo.textContent = `${pagination.page} / ${pagination.totalPages}`;
   })
-    .catch(error => {
-    console.log('ERROR:', error);
+  .catch(error => {
+    if (error.message !== 'Unauthorized') {
+      console.log('ERROR:', error);
+      statusText.textContent = 'Failed to load products';
+    }
   });
 
 }
 
+
+loginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  loginError.hidden = true;
+
+  try {
+    const response = await fetch('/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        login: loginInput.value,
+        password: passwordInput.value
+      })
+    });
+
+    if (!response.ok) {
+      loginError.textContent = 'Wrong login or password';
+      loginError.hidden = false;
+      return;
+    }
+
+    const { token } = await response.json();
+    localStorage.setItem(TOKEN_KEY, token);
+    loginForm.reset();
+    showApp(token);
+  } catch (error) {
+    loginError.textContent = 'Server is unavailable';
+    loginError.hidden = false;
+  }
+});
+
+logoutBtn.addEventListener('click', logout);
 
 
 prevBtn.addEventListener('click', () => {
@@ -78,4 +159,13 @@ nextBtn.addEventListener('click', () => {
 });
 
 
-loadProducts(currentPage);
+const savedToken = getToken();
+if (savedToken) {
+  try {
+    showApp(savedToken);
+  } catch (error) {
+    logout();  
+  }
+} else {
+  showLogin();
+}
